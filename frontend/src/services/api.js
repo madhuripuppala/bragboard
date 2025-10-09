@@ -1,8 +1,8 @@
 import axios from 'axios'
 
-const API_BASE_URL = 'http://localhost:8001/api'
+const API_BASE_URL = 'http://127.0.0.1:8000/api'
 
-// Create axios instance
+// Create axios instance with default config
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -10,23 +10,18 @@ const api = axios.create({
   },
 })
 
-// Add request interceptor to include auth token
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('access_token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-    return config
-  },
-  (error) => {
-    return Promise.reject(error)
+// Add token to requests
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('access_token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
   }
-)
+  return config
+})
 
-// Add response interceptor to handle auth errors
+// Handle responses and errors
 api.interceptors.response.use(
-  (response) => response,
+  (response) => response.data,
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem('access_token')
@@ -36,30 +31,81 @@ api.interceptors.response.use(
   }
 )
 
-// Auth API functions
+// Auth API
 export const authAPI = {
-  register: async (userData) => {
-    const response = await api.post('/register', userData)
-    return response.data
-  },
+  login: (email, password) =>
+    api.post('/auth/login', { email, password }),
+  
+  register: (userData) =>
+    api.post('/auth/register', userData),
+  
+  getCurrentUser: () =>
+    api.get('/auth/me'),
+}
 
-  login: async (email, password) => {
-    const formData = new FormData()
-    formData.append('username', email) // FastAPI OAuth2 expects 'username'
-    formData.append('password', password)
-    
-    const response = await api.post('/login/token', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    })
-    return response.data
-  },
+// Users API
+export const usersAPI = {
+  getUsers: (params = {}) =>
+    api.get('/users', { params }),
+  
+  getUser: (userId) =>
+    api.get(`/users/${userId}`),
+  
+  updateUser: (userId, userData) =>
+    api.put(`/users/${userId}`, userData),
+  
+  updatePassword: (userId, passwordData) =>
+    api.put(`/users/${userId}/password`, passwordData),
+  
+  deleteUser: (userId) =>
+    api.delete(`/users/${userId}`),
+}
 
-  getCurrentUser: async () => {
-    const response = await api.get('/users/me')
-    return response.data
-  },
+// Departments API
+export const departmentsAPI = {
+  getDepartments: (params = {}) =>
+    api.get('/departments', { params }),
+  
+  getDepartment: (departmentId) =>
+    api.get(`/departments/${departmentId}`),
+  
+  createDepartment: (departmentData) =>
+    api.post('/departments', departmentData),
+  
+  updateDepartment: (departmentId, departmentData) =>
+    api.put(`/departments/${departmentId}`, departmentData),
+  
+  deleteDepartment: (departmentId) =>
+    api.delete(`/departments/${departmentId}`),
+}
+
+// Achievements API
+export const achievementsAPI = {
+  getAchievements: (params = {}) =>
+    api.get('/achievements', { params }),
+  
+  getMyAchievements: (params = {}) =>
+    api.get('/achievements/my', { params }),
+  
+  getAchievement: (achievementId) =>
+    api.get(`/achievements/${achievementId}`),
+  
+  createAchievement: (achievementData) =>
+    api.post('/achievements', achievementData),
+  
+  updateAchievement: (achievementId, achievementData) =>
+    api.put(`/achievements/${achievementId}`, achievementData),
+  
+  deleteAchievement: (achievementId) =>
+    api.delete(`/achievements/${achievementId}`),
+  
+  getMyStats: () =>
+    api.get('/achievements/stats/my'),
+  
+  getDepartmentLeaderboard: (departmentId, limit = 10) =>
+    api.get(`/achievements/leaderboard/${departmentId}`, { 
+      params: { limit } 
+    }),
 }
 
 export default api

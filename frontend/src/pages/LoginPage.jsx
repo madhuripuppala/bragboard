@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../utils/AuthContext'
+import { Button, Input, Card, Alert, LoadingSpinner } from '../components/ui'
 
 const LoginPage = () => {
   const [formData, setFormData] = useState({
@@ -46,74 +47,90 @@ const LoginPage = () => {
   return (
     <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Sign in to BragBoard
+        {/* Header */}
+        <div className="text-center">
+          <div className="mx-auto h-16 w-16 bg-blue-600 rounded-xl flex items-center justify-center mb-4">
+            <span className="text-white font-bold text-2xl">B</span>
+          </div>
+          <h2 className="text-3xl font-bold text-gray-900">
+            Welcome to BragBoard
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            Welcome back! Please sign in to your account.
+          <p className="mt-2 text-gray-600">
+            Sign in to your account to continue
           </p>
         </div>
-        
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-              {error}
-            </div>
-          )}
-          
-          <div className="form-group">
-            <label htmlFor="email" className="form-label">
-              Email Address
-            </label>
-            <input
-              id="email"
-              name="email"
+
+        {/* Login Form */}
+        <Card className="p-8">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {error && (
+              <Alert variant="error" onClose={() => setError('')}>
+                {error}
+              </Alert>
+            )}
+
+            <Input
+              label="Email Address"
               type="email"
-              required
-              className="input-field"
-              placeholder="Enter your email"
+              name="email"
               value={formData.email}
               onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="password" className="form-label">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
               required
-              maxLength={72}
-              className="input-field"
-              placeholder="Enter your password"
+              placeholder="Enter your email"
+            />
+
+            <Input
+              label="Password"
+              type="password"
+              name="password"
               value={formData.password}
               onChange={handleChange}
+              required
+              placeholder="Enter your password"
             />
-          </div>
 
-          <div>
-            <button
+            <Button
               type="submit"
               disabled={loading}
-              className="group relative w-full flex justify-center btn-primary disabled:opacity-50"
+              className="w-full flex items-center justify-center"
             >
-              {loading ? 'Signing in...' : 'Sign in'}
-            </button>
-          </div>
+              {loading ? (
+                <>
+                  <LoadingSpinner size="sm" className="mr-2" />
+                  Signing in...
+                </>
+              ) : (
+                'Sign In'
+              )}
+            </Button>
+          </form>
 
-          <div className="text-center">
-            <span className="text-sm text-gray-600">
-              Don't have an account?{' '}
-              <Link to="/register" className="font-medium text-primary-600 hover:text-primary-500">
-                Sign up here
+          <div className="mt-6">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-gray-300" />
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-gray-500">
+                  Don't have an account?
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <Link to="/register">
+                <Button variant="outline" className="w-full">
+                  Create Account
+                </Button>
               </Link>
-            </span>
+            </div>
           </div>
-        </form>
+        </Card>
+
+        {/* Footer */}
+        <div className="text-center text-sm text-gray-500">
+          <p>Employee Achievement & Recognition Platform</p>
+        </div>
       </div>
     </div>
   )

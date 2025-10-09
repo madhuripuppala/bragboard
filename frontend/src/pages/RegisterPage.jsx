@@ -45,10 +45,14 @@ const RegisterPage = () => {
       return
     }
 
-    // Prepare data for API (exclude confirmPassword)
-    const { confirmPassword, ...registerData } = formData
+    // Prepare data for API (exclude confirmPassword and map name to full_name)
+    const { confirmPassword, name, ...registerData } = formData
+    const apiData = {
+      ...registerData,
+      full_name: name
+    }
     
-    const result = await register(registerData)
+    const result = await register(apiData)
     
     if (result.success) {
       setSuccess('Registration successful! You can now log in.')
